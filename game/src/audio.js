@@ -10,6 +10,7 @@ export class AudioSys {
     this.ctx = null;
     this.muted = false;
     this.thrustGain = null;
+    this.thrustOsc = null;  // the ever-running 42 Hz thrust oscillator
   }
 
   ensure() {
@@ -30,9 +31,29 @@ export class AudioSys {
       lp.connect(this.thrustGain);
       this.thrustGain.connect(this.ctx.destination);
       osc.start();
+      this.thrustOsc = osc;
     } catch (e) {
       this.ctx = null;
     }
+  }
+
+  // Stop the ever-running thrust oscillator and close the context, so a
+  // fresh AudioSys (e.g. after restart) does not leave the old 42 Hz
+  // drone humming underneath the new one. Safe to call when never started.
+  dispose() {
+    try {
+      if (this.thrustOsc) {
+        this.thrustOsc.stop();
+        this.thrustOsc = null;
+      }
+      if (this.ctx) {
+        this.ctx.close();
+      }
+    } catch (e) {
+      // Audio is decoration; never break the game for it.
+    }
+    this.ctx = null;
+    this.thrustGain = null;
   }
 
   setThrust(on) {
