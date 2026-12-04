@@ -300,7 +300,16 @@ export class Renderer {
       ctx.restore();
       ctx.font = "10px monospace";
       ctx.fillStyle = "#5fe0ff";
-      ctx.fillText(s.name, p.x + 12, p.y + 4);
+      // Keep the label inside the canvas: a site near the right edge
+      // (e.g. Glass Crater in the cover shot) would otherwise clip.
+      // Dark halo first, so the cyan stays readable where the label
+      // overlaps a bright planet disc.
+      const labelW = ctx.measureText(s.name).width;
+      const lx = Math.max(4, Math.min(p.x + 12, CANVAS_W - labelW - 4));
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(4,7,15,0.9)";
+      ctx.strokeText(s.name, lx, p.y + 4);
+      ctx.fillText(s.name, lx, p.y + 4);
     }
   }
 
