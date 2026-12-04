@@ -44,6 +44,9 @@ function buildState() {
     renderer: null,
     input: { up: false, down: false, left: false, right: false, brake: false },
     strandedT: 0,
+    stranded: false,   // true only while fuel is 0 AND far from Helios;
+                       // separate from strandedT so the banner never shows
+                       // on a full countdown that was never armed
     gameOverReason: "",
     logVersion: 0,
     contractVersion: 0,
@@ -201,6 +204,10 @@ function loseGame(reason) {
 }
 
 function restart() {
+  // Silence the old audio rig first: its 42 Hz thrust oscillator runs
+  // forever once started, and a fresh AudioSys would otherwise hum
+  // underneath the new one.
+  state.audio.dispose();
   const fresh = buildState();
   fresh.renderer = state.renderer;
   fresh.started = true;
@@ -318,8 +325,15 @@ function updateHUD() {
     else if (state.resources.fuel === 0) prompt.textContent = "OUT OF FUEL — drift to Helios Station or be lost";
     else prompt.textContent = "Fly to a world · [E] scan · [M] star map · [U] upgrades at station";
   }
-  // Stranded countdown.
-  if (state.strandedT > 0) {
+  // Stranded countdown: show ONLY while truly stranded — fuel at 0 AND
+  // farther than STRANDED_RANGE from Helios Station, in flight mode.
+  // The loop arms strandedT once, on the transition into the stranded
+  // condition, and holds it at 0 otherwise — but the banner still checks
+  // the real condition itself, so it never shows on a stale timer.
+  const home = worldById("helios");
+  const dhHome = Math.hypot(state.ship.x - home.x, state.ship.y - home.y);
+  const stranded = state.mode === "flight" && state.started && state.resources.fuel <= 0 && dhHome > STRANDED_RANGE && state.strandedT > 0;
+  if (stranded) {
     $("stranded").textContent = "!! STRANDED IN " + Math.ceil(state.strandedT) + " — OUT OF FUEL !!";
     $("stranded").classList.remove("hidden");
   } else {
@@ -423,14 +437,25 @@ function frame(t) {
     if (ship.destroyed()) {
       loseGame("HULL DESTROYED — the Surveyor broke apart in the dark.");
     }
-    // Lose: stranded out of fuel, far from home.
-    if (state.resources.fuel <= 0 && dh > STRANDED_RANGE) {
+    // Lose: stranded out of fuel, far from home. The countdown is armed
+    // ONCE, on the transition into the stranded condition: the banner
+    // flag (state.stranded) and the countdown (state.strandedT) are
+    // separate, so the banner only shows while truly stranded and the
+    // countdown always starts from a full STRANDED_TIME. Drifting back
+    // within range (or refuelling) disarms it and resets the countdown.
+    const isStranded = state.resources.fuel <= 0 && dh > STRANDED_RANGE;
+    if (isStranded) {
+      if (!state.stranded) {
+        state.stranded = true;
+        state.strandedT = STRANDED_TIME;
+      }
       state.strandedT -= dt;
       if (state.strandedT <= 0 && state.mode === "flight") {
         loseGame("STRANDED — out of fuel in deep space, " + Math.floor(dh) + " units from home.");
       }
     } else {
-      state.strandedT = STRANDED_TIME;
+      state.stranded = false;
+      state.strandedT = 0;
     }
   }
   state.renderer.draw(state, now);
