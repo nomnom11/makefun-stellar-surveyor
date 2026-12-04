@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STELLAR SURVEYOR — 14 worlds, 6 resources, 30 discoveries, 12 contracts</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">
+      <span id="brand-title">STELLAR SURVEYOR</span>
+      <span id="brand-sub">14 WORLDS · 6 RESOURCES · 30 DISCOVERIES · 12 CONTRACTS</span>
+    </div>
+    <div id="resources">
+      <span class="res-chip">FUEL <b id="res-fuel">100/100</b></span>
+      <span class="res-chip">DATA <b id="res-data">0</b></span>
+      <span class="res-chip">ALLOY <b id="res-alloy">12</b></span>
+      <span class="res-chip">BIO <b id="res-bio">0</b></span>
+      <span class="res-chip">RELIC <b id="res-relic">0</b></span>
+      <span class="res-chip gold">CREDITS <b id="res-credits">120</b></span>
+    </div>
+  </header>
+
+  <main id="midrow">
+    <div id="stage">
+      <canvas id="game-canvas" width="880" height="600"></canvas>
+      <div id="toast" class="hidden"></div>
+      <div id="stranded" class="hidden"></div>
+      <div id="start-overlay">
+        <h1>STELLAR SURVEYOR</h1>
+        <p class="tagline">Chart 14 worlds. Survey 30 sites. Finish the Grand Survey.</p>
+        <p class="howto">WASD / ARROWS — thrust &amp; steer &nbsp;·&nbsp; SPACE — brake<br>
+        E — scan a world, then survey its sites &nbsp;·&nbsp; M — star map<br>
+        U — upgrades at Helios Station &nbsp;·&nbsp; Click a world — set waypoint</p>
+        <p class="warn">Fuel is life: thrust burns it, Helios Station refills it.<br>
+        Solar flares, asteroid fields and gravity wells want your hull.</p>
+        <p class="launch">— CLICK OR PRESS ANY KEY TO LAUNCH —</p>
+      </div>
+      <div id="upgrade-panel" class="hidden">
+        <h2>HELIOS STATION — SHIP UPGRADES</h2>
+        <div id="upgrade-list"></div>
+        <p class="panel-hint">[U] close · upgrades apply at once</p>
+      </div>
+      <div id="victory-overlay" class="hidden">
+        <h1>GRAND SURVEY COMPLETE</h1>
+        <p class="tagline">30/30 discoveries. The Guild names you Master Surveyor.</p>
+        <p id="victory-stats"></p>
+        <p class="launch">— PRESS R TO FLY AGAIN —</p>
+      </div>
+      <div id="gameover-overlay" class="hidden">
+        <h1>SURVEYOR LOST</h1>
+        <p id="gameover-reason"></p>
+        <p class="tagline">The Guild recovers the black box. A new ship is fitted out.</p>
+        <p class="launch">— PRESS R TO FLY AGAIN —</p>
+      </div>
+    </div>
+
+    <aside id="sidebar">
+      <section id="log-panel">
+        <h2>DISCOVERY LOG <span id="disc-count">0/30</span></h2>
+        <ul id="log-list"></ul>
+      </section>
+      <section id="contract-panel">
+        <h2>CONTRACTS <span id="contract-count">0/12</span></h2>
+        <ul id="contract-list"></ul>
+      </section>
+      <section id="status-panel">
+        <h2>SHIP STATUS</h2>
+        <div class="status-row"><span>MISSION CLOCK</span><b id="clock">00:00</b></div>
+        <div class="status-row"><span>SPEED</span><b id="speed-num">0 u/s</b></div>
+        <div class="status-row"><span>HULL</span><b id="hull-num">100%</b></div>
+        <div class="status-row"><span>NEXT FLARE</span><b>every 45s — shelter near a world</b></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="bottombar">
+    <div class="gauge">
+      <span class="gauge-label">FUEL</span>
+      <div class="bar"><div id="fuel-bar" class="bar-fill" style="width:100%"></div></div>
+    </div>
+    <div class="gauge">
+      <span class="gauge-label">HULL</span>
+      <div class="bar"><div id="hull-bar" class="bar-fill" style="width:100%"></div></div>
+    </div>
+    <div id="prompt">Fly to a world · [E] scan · [M] star map · [U] upgrades at station</div>
+    <div id="keys-hint">WASD thrust · SPACE brake · E scan/survey · M map · U upgrades</div>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
